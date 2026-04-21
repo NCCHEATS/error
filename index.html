@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>NEXUS CORE — Ошибка совместимости</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c15;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Анимированный градиентный фон */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 20%, #0a0f1e, #03050b);
+            z-index: -2;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(45deg, rgba(0, 255, 255, 0.02) 0px, rgba(0, 255, 255, 0.02) 2px, transparent 2px, transparent 8px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Главный диалог ошибки — в стиле glassmorphism + неон */
+        .error-dialog {
+            max-width: 680px;
+            width: 100%;
+            background: rgba(12, 22, 36, 0.75);
+            backdrop-filter: blur(16px);
+            border-radius: 32px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 255, 255, 0.1) inset, 0 0 20px rgba(0, 255, 255, 0.1);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+        }
+
+        .error-dialog:hover {
+            box-shadow: 0 30px 50px -15px rgba(0, 255, 255, 0.2), 0 0 0 1px rgba(0, 255, 255, 0.3) inset;
+            transform: translateY(-2px);
+        }
+
+        /* Заголовок как в современных системах */
+        .window-title {
+            background: linear-gradient(90deg, rgba(0, 20, 40, 0.9), rgba(0, 10, 25, 0.95));
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+            font-family: 'Orbitron', monospace;
+        }
+
+        .window-icon {
+            width: 18px;
+            height: 18px;
+            background: #ff3b3b;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #ff3b3b;
+        }
+
+        .window-title span {
+            flex: 1;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #b0f0ff;
+            text-transform: uppercase;
+        }
+
+        .close-sim {
+            background: rgba(255, 255, 255, 0.1);
+            width: 28px;
+            text-align: center;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: default;
+            color: #8aa0c0;
+        }
+
+        /* Тело сообщения */
+        .message-body {
+            padding: 32px 28px 24px 28px;
+            background: rgba(10, 18, 28, 0.5);
+        }
+
+        .error-icon-row {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 24px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .stop-icon {
+            background: linear-gradient(145deg, #d32f2f, #b71c1c);
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 0 15px rgba(211, 47, 47, 0.5);
+            flex-shrink: 0;
+        }
+
+        .error-text {
+            flex: 1;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #e2ecff;
+        }
+
+        .error-text strong {
+            font-size: 1.1rem;
+            color: #ffb86b;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .error-code-block {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            padding: 16px 20px;
+            border-radius: 20px;
+            margin: 20px 0 16px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            color: #b0e0ff;
+            border-left: 4px solid #0ff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .warning-note {
+            background: rgba(0, 40, 50, 0.6);
+            backdrop-filter: blur(8px);
+            border-left: 4px solid #f7b32b;
+            padding: 18px 20px;
+            margin-top: 24px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #d4ecff;
+        }
+
+        .warning-note strong {
+            color: #f7b32b;
+        }
+
+        .highlight {
+            color: #0ff;
+            font-weight: bold;
+            background: rgba(0, 255, 255, 0.15);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-family: monospace;
+        }
+
+        /* Кнопки */
+        .button-panel {
+            padding: 20px 28px 28px 28px;
+            background: rgba(8, 16, 26, 0.7);
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+            border-top: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        button {
+            background: rgba(20, 35, 55, 0.9);
+            border: 1px solid rgba(0, 180, 216, 0.5);
+            padding: 10px 28px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #c0e0ff;
+            backdrop-filter: blur(4px);
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .buy-btn {
+            background: linear-gradient(135deg, #0ff, #1e90ff);
+            border: none;
+            color: #03050b;
+            font-weight: 800;
+            box-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
+        }
+
+        .buy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 22px cyan;
+            background: linear-gradient(135deg, #2effff, #3a9eff);
+        }
+
+        .copy-btn {
+            background: rgba(30, 45, 65, 0.9);
+            border-color: #2c6e9e;
+        }
+
+        .copy-btn:hover {
+            border-color: #0ff;
+            box-shadow: 0 0 8px cyan;
+            background: #0b3b52;
+        }
+
+        .info-footer {
+            text-align: center;
+            padding: 14px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            font-size: 0.7rem;
+            color: #6d8fc6;
+            border-top: 1px solid rgba(0, 255, 255, 0.1);
+            font-family: monospace;
+        }
+
+        @media (max-width: 550px) {
+            .error-icon-row {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .message-body {
+                padding: 24px 20px;
+            }
+            .button-panel {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-dialog">
+        <!-- Заголовок в стиле системного окна, но неоновый -->
+        <div class="window-title">
+            <div class="window-icon"></div>
+            <span>КРИТИЧЕСКАЯ ОШИБКА — svchost.exe (RPC)</span>
+            <div class="close-sim">✖</div>
+        </div>
+
+        <div class="message-body">
+            <div class="error-icon-row">
+                <div class="stop-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="error-text">
+                    <strong>The exception 'System.AccessViolation' was thrown in the RPC service thread.</strong>
+                    <div style="margin-top: 12px;">Ваш клиент попытался загрузить <span class="highlight">неподдерживаемый хук памяти</span> из <strong>бесплатного модуля</strong>.</div>
+                </div>
+            </div>
+
+            <!-- Точное сообщение ошибки как на картинке + технические детали -->
+            <div class="error-code-block">
+                [ СИСТЕМНЫЙ ЖУРНАЛ ]<br>
+                "The exception 'System.AccessViolation' was thrown in the RPC service thread."<br>
+                [ OK ]   ← системный диалог принудительно закрыт<br>
+                ▸ Faulting module: <span style="color:#ffaa66;">ngelity.dll</span><br>
+                ▸ Exception code: 0xC0000005 (ACCESS_VIOLATION)<br>
+                ▸ RPC-вызов отклонён Control Flow Guard (CFG)<br>
+                ▸ Дополнительно: несовместимость с драйвером обхода VBS/HVCI
+            </div>
+
+            <!-- Блок убеждения: бесплатный чит не работает, нужен приватный -->
+            <div class="warning-note">
+                <i class="fas fa-microchip" style="color:#0ff; margin-right: 8px;"></i> 
+                <strong>Диагностика NEXUS Security Core:</strong><br><br>
+                Ваша конфигурация <strong>НЕ ПОДДЕРЖИВАЕТ</strong> текущий <strong>бесплатный чит</strong> из-за ограничений RPC и AccessViolation в системных потоках. 
+                Бесплатные версии не могут корректно работать на Windows 10/11 с включённой изоляцией ядра (HVCI) и VBS.<br><br>
+                ✅ <strong style="color:#0ff;">Решение:</strong> Используйте <strong>ПРИВАТНЫЙ ЧИТ от NEXUS CORE</strong> — он гарантированно работает на 100% систем, включает обход всех защит и персональную поддержку.
+            </div>
+        </div>
+
+        <div class="button-panel">
+            <button class="copy-btn" id="copyErrorBtn"><i class="fas fa-copy"></i> Скопировать ошибку</button>
+            <a href="https://nccheats.github.io/NEXUS_CORE/" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+                <button class="buy-btn" id="buyCheatBtn"><i class="fas fa-gem"></i> Купить приватный чит — nexus core</button>
+            </a>
+        </div>
+        <div class="info-footer">
+            ⚡ 100% работоспособность | Обход RPC AccessViolation | Поддержка 24/7 | Анти-детект PRO
+        </div>
+    </div>
+
+    <script>
+        const copyBtn = document.getElementById('copyErrorBtn');
+        copyBtn.addEventListener('click', () => {
+            const errorFull = `The exception 'System.AccessViolation' was thrown in the RPC service thread.\n\nВаша система не поддерживает бесплатный чит. Необходимо приобрести приватный чит на NEXUS CORE — гарантия совместимости.`;
+            navigator.clipboard.writeText(errorFull).then(() => {
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Скопировано!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 1800);
+            }).catch(() => {
+                alert('Не удалось скопировать, но помните: бесплатный чит несовместим.');
+            });
+        });
+
+        // Имитация закрытия окна (демонстрация, что ошибка не исчезнет без покупки)
+        const closeBtn = document.querySelector('.close-sim');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                alert('[Nexus Core Security] Ошибка критическая. Закрытие окна невозможно. Исправьте проблему, приобретя приватный чит.');
+            });
+        }
+    </script>
+</body>
+</html>
